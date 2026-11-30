@@ -5,129 +5,622 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
     <title>Tezos NFT Tracker</title>
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <script src="https://unpkg.com/@airgap/beacon-sdk@4.2.2/dist/walletbeacon.min.js" onload="console.log('Beacon SDK script loaded')" onerror="console.error('Failed to load Beacon SDK script')"></script>
     <style>
-        body { font-family: sans-serif; margin: 0; padding: 20px; background-color: #f4f4f4; color: #333; }
-        .container { background-color: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        h1, h2 { color: #007bff; }
-        button {
-            background-color: #007bff; color: white; padding: 10px 15px; border: none; border-radius: 4px;
-            cursor: pointer; font-size: 16px; margin: 5px 0;
+        /* Material Design Base Styles */
+        body { 
+            font-family: 'Roboto', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0; 
+            padding: 0; 
+            background-color: #fafafa; 
+            color: #212121; 
+            transition: background-color 0.3s ease, color 0.3s ease;
         }
-        button:hover { background-color: #0056b3; }
-        #walletInfo { margin-bottom: 20px; padding: 10px; background-color: #e9ecef; border-radius: 4px; }
-        .nft-list, .offers-list { list-style-type: none; padding: 0; }
-        .nft-item, .offer-item {
-            display: flex; align-items: center; border: 1px solid #ddd; margin-bottom: 10px;
-            padding: 10px; border-radius: 4px; background-color: #f9f9f9;
-            flex-wrap: wrap; /* For responsiveness */
-        }
-        .nft-item img, .offer-item img {
-            width: 60px; height: 60px; object-fit: cover; border-radius: 4px; margin-right: 15px;
-        }
-        .nft-details, .offer-details { flex-grow: 1; font-size: 0.9em; }
-        .nft-details p, .offer-details p { margin: 3px 0; }
-        .profit { color: green; }
-        .loss { color: red; }
-        .offer-grade { font-weight: bold; padding: 5px; border-radius: 3px; text-align: center; min-width: 80px; }
-        .grade-great { background-color: #28a745; color: white; }
-        .grade-fair { background-color: #ffc107; color: black; }
-        .grade-lowball { background-color: #dc3545; color: white; }
-        .compact-table { width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 0.9em; }
-        .compact-table th, .compact-table td {
-            border: 1px solid #ddd; padding: 6px; text-align: left;
-            white-space: nowrap; /* Prevent line breaks in cells initially */
-            overflow: hidden; /* Hide overflow */
-            text-overflow: ellipsis; /* Add ellipsis for overflow */
-        }
-        .compact-table th { background-color: #007bff; color: white; }
-        .compact-table img { width: 50px; height: 50px; object-fit: cover; border-radius: 3px; vertical-align: middle; }
-        .compact-table .image-col { width: 60px; max-width: 60px; }
-        .compact-table .details-col { width: 180px; max-width: 180px; }
-        .compact-table .own-col { width: 60px; max-width: 60px; text-align: center; }
-        .compact-table .price-col { width: 100px; max-width: 100px; }
-        .compact-table .links-col { width: 60px; max-width: 60px; text-align: center; }
-        .price-display { line-height: 1.2; }
-        .price-usd { font-size: 0.8em; color: #666; }
-        .artist-name { font-size: 0.8em; color: #666; }
-        .details-display { line-height: 1.2; }
-        .nft-title { font-size: 1em; font-weight: normal; }
-        .artist-name { font-size: 0.8em; color: #666; }
-        .info-icon { cursor: pointer; background: none; border: none; font-size: 16px; color: #007bff; padding: 2px; margin-right: 5px; }
-        .info-icon:hover { color: #0056b3; }
-        .objkt-link { cursor: pointer; background: none; border: none; font-size: 14px; color: #28a745; padding: 2px; }
-        .objkt-link:hover { color: #1e7e34; }
-        .tooltip {
+        
+        /* Material Design Elevation Shadows */
+        .elevation-1 { box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24); }
+        .elevation-2 { box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23); }
+        .elevation-4 { box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23); }
+        
+        /* Top Navigation Bar */
+        .top-nav {
+            background-color: #1976d2;
+            color: white;
+            padding: 0 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
             position: relative;
-            display: inline-block;
+            z-index: 1000;
+        }
+        
+        .nav-brand {
+            font-size: 20px;
+            font-weight: 500;
+            color: white;
+            text-decoration: none;
+            letter-spacing: 0.15px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            transition: background-color 0.3s;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .nav-links a:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .nav-links a.active {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        /* Wallet Section in Nav */
+        .wallet-nav {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .wallet-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+        
+        .wallet-address {
+            font-weight: 500;
+            margin-bottom: 2px;
+        }
+        
+        .wallet-status {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+        
+        /* Material Design Buttons */
+        button, .wallet-btn, .theme-toggle {
+            background-color: #1976d2;
+            color: white;
+            border: none;
+            border-radius: 4px;
             cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.3s ease;
+            outline: none;
+            height: 36px;
+            padding: 0 16px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 64px;
         }
-        .tooltip .tooltiptext {
-            visibility: hidden;
-            width: 200px;
-            background-color: #555;
-            color: #fff;
+        
+        button:hover, .wallet-btn:hover {
+            background-color: #1565c0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        button:active, .wallet-btn:active {
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+        
+        .wallet-btn {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .wallet-btn:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        /* Theme Toggle Button */
+        .theme-toggle {
+            background-color: transparent;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .theme-toggle:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        .theme-toggle .material-icons {
+            font-size: 20px;
+        }
+        
+        /* Main Container */
+        .container { 
+            background-color: white;
+            margin: 24px;
+            padding: 24px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+        }
+        
+        h1, h2 { 
+            color: #1976d2; 
+            font-weight: 400;
+            margin-top: 0;
+        }
+        
+        h1 { 
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+        
+        h2 {
+            font-size: 24px;
+            margin-bottom: 16px;
+        }
+        
+        /* NFT Stats Cards */
+        .nft-stats {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 16px;
             text-align: center;
-            border-radius: 6px;
-            padding: 5px;
-            position: absolute;
-            z-index: 1;
-            bottom: 125%;
-            left: 50%;
-            margin-left: -100px; /* Half of width */
-            opacity: 0;
-            transition: opacity 0.3s;
-            white-space: normal; /* Allow text to wrap in tooltip */
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+            transition: box-shadow 0.3s ease;
         }
-        .tooltip:hover .tooltiptext {
-            visibility: visible;
-            opacity: 1;
-        }
-        #filters { margin-bottom: 15px; }
-        #filters input, #filters select { padding: 8px; margin-right: 10px; border: 1px solid #ccc; border-radius: 4px; }
-        .loading { text-align: center; padding: 20px; font-size: 1.2em; }
         
-        /* Progress Bar Styles */
-        .progress-container { width: 100%; background-color: #f0f0f0; border-radius: 8px; margin: 15px 0; }
-        .progress-bar { height: 20px; background-color: #007bff; border-radius: 8px; transition: width 0.3s ease; }
-        .progress-text { text-align: center; margin: 10px 0; font-size: 0.9em; color: #666; }
-        .progress-details { text-align: center; font-size: 0.8em; color: #888; margin-top: 5px; }
-        
-        /* Modal Styles */
-        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
-        .modal-content { 
-            background-color: #fefefe; margin: 2% auto; padding: 20px; border-radius: 8px; 
-            width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; 
-            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        .stat-item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
         }
-        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
-        .close:hover, .close:focus { color: black; text-decoration: none; }
-        .modal-header { display: flex; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px; }
-        .modal-image { width: 200px; height: 200px; object-fit: cover; border-radius: 8px; margin-right: 20px; }
-        .modal-nft-info { flex: 1; }
-        .modal-nft-info h3 { margin: 0 0 10px 0; color: #007bff; }
-        .nft-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .stat-item { background-color: #f8f9fa; padding: 10px; border-radius: 5px; text-align: center; display: flex; flex-direction: column; justify-content: space-between; }
-        .stat-value { font-weight: 600; font-size: 1.1em; color: #007bff; }
-        .stat-label { font-size: 0.85em; color: #666; font-weight: 300; margin-top: auto; }
-        .ownership-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        .ownership-table th, .ownership-table td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        .ownership-table th { background-color: #007bff; color: white; }
-        .ownership-table .status-owned { color: #28a745; font-weight: bold; }
-        .ownership-table .status-sold { color: #dc3545; font-weight: bold; }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 500;
+            color: #1976d2;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #757575;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+        
+        .price-usd {
+            font-size: 14px;
+            color: #757575;
+            font-weight: 400;
+        }
+        
+        /* Controls */
+        .controls {
+            background-color: #f5f5f5;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .controls input[type="text"],
+        .controls select {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            padding: 8px 12px;
+            font-size: 14px;
+            height: 36px;
+            box-sizing: border-box;
+            transition: border-color 0.3s ease;
+        }
+        
+        .controls input[type="text"]:focus,
+        .controls select:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.2);
+        }
+        
+        /* Tables */
+        .compact-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+            font-size: 14px;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+        }
+        
+        .compact-table th,
+        .compact-table td {
+            border: none;
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .compact-table th {
+            background-color: #1976d2;
+            color: white;
+            font-weight: 500;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .compact-table tbody tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .compact-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .compact-table img {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+        
+        /* Info Icon Button */
+        .info-icon {
+            background-color: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            color: #757575;
+            font-size: 16px;
+            margin-right: 4px;
+        }
+        
+        .info-icon:hover {
+            background-color: #f5f5f5;
+            border-color: #1976d2;
+            color: #1976d2;
+        }
+        
+        /* Objkt Link Button */
+        .objkt-link {
+            background-color: transparent;
+            border: 1px solid #e0e0e0;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            color: #757575;
+            font-size: 16px;
+        }
+        
+        .objkt-link:hover {
+            background-color: #f5f5f5;
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+        
+        /* Progress Bar */
+        .progress-container {
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            height: 4px;
+            margin: 16px 0;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background-color: #1976d2;
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 24px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+        }
+        
+        .close {
+            color: #757575;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            line-height: 1;
+        }
+        
+        .close:hover {
+            color: #212121;
+        }
+        
+        /* Dark Theme Styles - Material Design Dark */
+        body.dark-theme {
+            background-color: #121212;
+            color: #ffffff;
+        }
+        
+        body.dark-theme .top-nav {
+            background-color: #1f1f1f;
+        }
+        
+        body.dark-theme .container {
+            background-color: #1e1e1e;
+            color: #ffffff;
+        }
+        
+        body.dark-theme h1,
+        body.dark-theme h2 {
+            color: #bb86fc;
+        }
+        
+        body.dark-theme button,
+        body.dark-theme .wallet-btn {
+            background-color: #bb86fc;
+            color: #000000;
+        }
+        
+        body.dark-theme button:hover,
+        body.dark-theme .wallet-btn:hover {
+            background-color: #985eff;
+        }
+        
+        body.dark-theme .stat-item {
+            background-color: #2d2d2d;
+            border-color: #404040;
+            color: #ffffff;
+        }
+        
+        body.dark-theme .stat-value {
+            color: #bb86fc;
+        }
+        
+        body.dark-theme .stat-label {
+            color: #b0b0b0;
+        }
+        
+        body.dark-theme .price-usd {
+            color: #b0b0b0;
+        }
+        
+        body.dark-theme .controls {
+            background-color: #2d2d2d;
+            border-color: #404040;
+        }
+        
+        body.dark-theme .controls input[type="text"],
+        body.dark-theme .controls select {
+            background-color: #3d3d3d;
+            border-color: #505050;
+            color: #ffffff;
+        }
+        
+        body.dark-theme .controls input[type="text"]:focus,
+        body.dark-theme .controls select:focus {
+            border-color: #bb86fc;
+            box-shadow: 0 0 0 2px rgba(187, 134, 252, 0.2);
+        }
+        
+        body.dark-theme .compact-table {
+            background-color: #2d2d2d;
+        }
+        
+        body.dark-theme .compact-table th {
+            background-color: #bb86fc;
+            color: #000000;
+        }
+        
+        body.dark-theme .compact-table td {
+            border-color: #404040;
+            color: #ffffff;
+        }
+        
+        body.dark-theme .compact-table tbody tr:hover {
+            background-color: #3d3d3d;
+        }
+        
+        body.dark-theme .info-icon {
+            border-color: #505050;
+            color: #b0b0b0;
+        }
+        
+        body.dark-theme .info-icon:hover {
+            background-color: #3d3d3d;
+            border-color: #bb86fc;
+            color: #bb86fc;
+        }
+        
+        body.dark-theme .objkt-link {
+            border-color: #505050;
+            color: #b0b0b0;
+        }
+        
+        body.dark-theme .objkt-link:hover {
+            background-color: #3d3d3d;
+            border-color: #4caf50;
+            color: #4caf50;
+        }
+        
+        body.dark-theme .progress-container {
+            background-color: #404040;
+        }
+        
+        body.dark-theme .progress-bar {
+            background-color: #bb86fc;
+        }
+        
+        body.dark-theme .modal-content {
+            background-color: #2d2d2d;
+            color: #ffffff;
+        }
+        
+        body.dark-theme .close {
+            color: #b0b0b0;
+        }
+        
+        body.dark-theme .close:hover {
+            color: #ffffff;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .top-nav {
+                flex-direction: column;
+                height: auto;
+                padding: 16px 24px;
+            }
+            
+            .nav-links {
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+                margin-top: 16px;
+            }
+            
+            .nav-links a {
+                text-align: center;
+                padding: 12px;
+            }
+            
+            .wallet-nav {
+                width: 100%;
+                justify-content: center;
+                margin-top: 16px;
+                padding-top: 16px;
+                border-top: 1px solid rgba(255,255,255,0.2);
+            }
+            
+            .container {
+                margin: 16px;
+                padding: 16px;
+            }
+            
+            .nft-stats {
+                flex-direction: column;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .wallet-info {
+                font-size: 12px;
+            }
+            
+            .theme-toggle {
+                width: 32px;
+                height: 32px;
+            }
+            
+            .theme-toggle .material-icons {
+                font-size: 18px;
+            }
+        }
+        
+        /* Utility Classes */
+        .profit { color: #4caf50; font-weight: 500; }
+        .loss { color: #f44336; font-weight: 500; }
+        
+        .offer-grade { 
+            font-weight: 500; 
+            padding: 4px 8px; 
+            border-radius: 4px; 
+            text-align: center; 
+            min-width: 80px; 
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .grade-great { background-color: #4caf50; color: white; }
+        .grade-fair { background-color: #ff9800; color: white; }
+        .grade-lowball { background-color: #f44336; color: white; }
+        
+        body.dark-theme .grade-great { background-color: #388e3c; }
+        body.dark-theme .grade-fair { background-color: #f57c00; }
+        body.dark-theme .grade-lowball { background-color: #d32f2f; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>Tezos NFT Tracker</h1>
-
-        <div id="walletSection">
-            <button id="connectWalletBtn">Connect Temple Wallet</button>
-            <div id="walletInfo" style="display:none;">
-                <p><strong>Address:</strong> <span id="userAddress"></span></p>
-                <button id="disconnectWalletBtn">Disconnect Wallet</button>
+    <div class="top-nav">
+        <a class="nav-brand" href="#">Tezos NFT Tracker</a>
+        <div class="nav-links">
+            <a href="#" class="active">Portfolio</a>
+            <a href="#">Analytics</a>
+            <a href="#">Marketplace</a>
+            <a href="#">About</a>
+            <div class="wallet-nav">
+                <div id="walletInfoNav" class="wallet-info" style="display: none;">
+                    <span id="userAddressNav" class="wallet-address"></span>
+                    <span id="walletStatusNav" class="wallet-status">Connected</span>
+                </div>
+                <button id="themeToggleBtn" class="theme-toggle" onclick="toggleDarkTheme()">
+                    <span class="material-icons">dark_mode</span>
+                </button>
+                <button id="connectWalletBtnNav" class="wallet-btn">Connect Wallet</button>
+                <button id="disconnectWalletBtnNav" class="wallet-btn" style="display: none;">Disconnect</button>
             </div>
         </div>
+    </div>
+    <div class="container">
+        <h1>Tezos NFT Tracker</h1>
 
         <div id="nftCollectionSection" style="display:none;">
             <h2>My NFT Collection</h2>
@@ -160,7 +653,7 @@
                 </div>
             </div>
             
-            <div id="filters">
+            <div class="controls" id="filters">
                 <input type="text" id="filterName" placeholder="Filter by name...">
                 <select id="sortOptions">
                     <option value="purchaseDateDesc">Sort by Purchase Date (Newest)</option>
@@ -317,10 +810,11 @@
         const COINGECKO_API_BASE = 'https://api.coingecko.com/api/v3';
 
         // UI Elements
-        const connectWalletBtn = document.getElementById('connectWalletBtn');
-        const disconnectWalletBtn = document.getElementById('disconnectWalletBtn');
-        const walletInfoDiv = document.getElementById('walletInfo');
-        const userAddressSpan = document.getElementById('userAddress');
+        const connectWalletBtn = document.getElementById('connectWalletBtnNav');
+        const disconnectWalletBtn = document.getElementById('disconnectWalletBtnNav');
+        const walletInfoDiv = document.getElementById('walletInfoNav');
+        const userAddressSpan = document.getElementById('userAddressNav');
+        const walletStatusSpan = document.getElementById('walletStatusNav');
         const nftCollectionSection = document.getElementById('nftCollectionSection');
         const offersSection = document.getElementById('offersSection');
         const nftListBody = document.getElementById('nftListBody');
@@ -368,14 +862,20 @@
 
         function updateWalletUI(address) {
             if (address) {
-                userAddressSpan.textContent = address;
-                walletInfoDiv.style.display = 'block';
+                // Format address to show first 6 and last 4 characters
+                const formattedAddress = `${address.slice(0, 6)}...${address.slice(-4)}`;
+                userAddressSpan.textContent = formattedAddress;
+                userAddressSpan.title = address; // Show full address on hover
+                walletStatusSpan.textContent = 'Connected';
+                walletInfoDiv.style.display = 'flex';
                 connectWalletBtn.style.display = 'none';
+                disconnectWalletBtn.style.display = 'block';
                 nftCollectionSection.style.display = 'block';
                 offersSection.style.display = 'block';
             } else {
                 walletInfoDiv.style.display = 'none';
                 connectWalletBtn.style.display = 'block';
+                disconnectWalletBtn.style.display = 'none';
                 nftCollectionSection.style.display = 'none';
                 offersSection.style.display = 'none';
                 nftListBody.innerHTML = '';
@@ -440,8 +940,8 @@
         async function fetchAllData(address) {
             nftLoading.style.display = 'block';
             offersLoading.style.display = 'block';
-            nftListBody.innerHTML = ''; // Clear previous
-            offersListBody.innerHTML = ''; // Clear previous
+            nftListBody.innerHTML = ''; // Clear previous list
+            offersListBody.innerHTML = ''; // Clear previous offers
 
             try {
                 const currentXTZPrice = await getRealTimeXTZPrice(); // For offer USD value
@@ -462,7 +962,35 @@
                         console.warn("Skipping token with missing metadata:", item);
                         continue;
                     }
+                    
                     const metadata = item.token.metadata;
+                    
+                    // Filter out non-NFT tokens (like Temple wallet keys, etc.)
+                    // Skip tokens that don't have typical NFT metadata structure
+                    if (!metadata.name && !metadata.title) {
+                        console.warn("Skipping token without name/title:", item);
+                        continue;
+                    }
+                    
+                    // Skip tokens with suspicious names that indicate they're not NFTs
+                    const tokenName = metadata.name || metadata.title || '';
+                    const suspiciousNames = ['temple', 'key', 'wallet', 'auth', 'session', 'login'];
+                    if (suspiciousNames.some(suspicious => tokenName.toLowerCase().includes(suspicious))) {
+                        console.warn("Skipping suspicious token:", tokenName, item);
+                        continue;
+                    }
+                    
+                    // Skip tokens without proper image/display metadata
+                    if (!metadata.image && !metadata.displayUri && !metadata.thumbnailUri && !metadata.artifact_uri) {
+                        console.warn("Skipping token without image metadata:", item);
+                        continue;
+                    }
+                    
+                    // Skip tokens with very high token IDs that might be system tokens
+                    if (item.token.tokenId && parseInt(item.token.tokenId) > 1000000) {
+                        console.warn("Skipping token with suspicious high ID:", item.token.tokenId, item);
+                        continue;
+                    }
                     
                     // Use actual firstTime from API for purchase date, or simulate a realistic historical date
                     let purchaseTimestamp;
@@ -840,8 +1368,12 @@
                     <td class="price-col ${nft.profitLossXTZ > 0 ? 'profit' : nft.profitLossXTZ < 0 ? 'loss' : ''}">${nft.profitLossXTZ !== null ? `${nft.profitLossXTZ} XTZ` : 'N/A'}</td>
                     <td class="price-col ${nft.profitLossUSD > 0 ? 'profit' : nft.profitLossUSD < 0 ? 'loss' : ''}">${nft.profitLossUSD !== null ? `$${nft.profitLossUSD}` : 'N/A'}</td>
                     <td class="links-col">
-                        <button class="info-icon" onclick="showNFTDetails('${nft.id}')">ℹ️</button>
-                        <button class="objkt-link" onclick="window.open('${objktUrl}', '_blank')" title="View on Objkt">🔗</button>
+                        <button class="info-icon" onclick="showNFTDetails('${nft.id}')">
+                            <span class="material-icons">info</span>
+                        </button>
+                        <button class="objkt-link" onclick="window.open('${objktUrl}', '_blank')" title="View on Objkt">
+                            <span class="material-icons">open_in_new</span>
+                        </button>
                     </td>
                 `;
             });
@@ -852,30 +1384,45 @@
 
         // Modal functions
         function showNFTDetails(nftId) {
-            const nft = allFetchedNfts.find(n => n.id === nftId);
-            if (!nft) return;
-            
-            // Populate modal with NFT data
-            document.getElementById('modalImage').src = nft.image;
-            document.getElementById('modalTitle').textContent = nft.name;
-            document.getElementById('modalArtist').textContent = nft.artistAddress ? 
-                nft.artistAddress.substring(0, 8) + '...' : 'Unknown';
-            document.getElementById('modalContract').textContent = nft.contractAddress;
-            document.getElementById('modalTokenId').textContent = nft.tokenId;
-            
-            // Simulate NFT stats
-            const stats = generateSimulatedNFTStats(nft);
-            document.getElementById('modalTopSale').textContent = stats.topSale;
-            document.getElementById('modalFloorPrice').textContent = stats.floorPrice;
-            document.getElementById('modalLastSale').textContent = stats.lastSale;
-            document.getElementById('modalMintDate').textContent = stats.mintDate;
-            document.getElementById('modalEditions').textContent = stats.editions;
-            
-            // Populate ownership table
-            populateOwnershipTable(nft);
-            
-            // Show modal
-            document.getElementById('nftModal').style.display = 'block';
+            try {
+                const nft = allFetchedNfts.find(n => n.id === nftId);
+                if (!nft) {
+                    console.error('NFT not found:', nftId);
+                    return;
+                }
+                
+                // Validate NFT has required properties
+                if (!nft.name || !nft.image) {
+                    console.error('NFT missing required properties:', nft);
+                    alert('Unable to display NFT details - missing required data');
+                    return;
+                }
+                
+                // Populate modal with NFT data
+                document.getElementById('modalImage').src = nft.image || '';
+                document.getElementById('modalTitle').textContent = nft.name || 'Unknown';
+                document.getElementById('modalArtist').textContent = nft.artistAddress ? 
+                    nft.artistAddress.substring(0, 8) + '...' : 'Unknown';
+                document.getElementById('modalContract').textContent = nft.contractAddress || 'Unknown';
+                document.getElementById('modalTokenId').textContent = nft.tokenId || 'Unknown';
+                
+                // Simulate NFT stats
+                const stats = generateSimulatedNFTStats(nft);
+                document.getElementById('modalTopSale').textContent = stats.topSale;
+                document.getElementById('modalFloorPrice').textContent = stats.floorPrice;
+                document.getElementById('modalLastSale').textContent = stats.lastSale;
+                document.getElementById('modalMintDate').textContent = stats.mintDate;
+                document.getElementById('modalEditions').textContent = stats.editions;
+                
+                // Populate ownership table
+                populateOwnershipTable(nft);
+                
+                // Show modal
+                document.getElementById('nftModal').style.display = 'block';
+            } catch (error) {
+                console.error('Error showing NFT details:', error);
+                alert('Unable to display NFT details - an error occurred');
+            }
         }
         
         function closeNFTModal() {
@@ -883,46 +1430,65 @@
         }
         
         function generateSimulatedNFTStats(nft) {
-            const basePrice = parseFloat(nft.purchasePriceXTZ) || 5;
-            return {
-                topSale: `${(basePrice * (1.5 + Math.random())).toFixed(2)} XTZ`,
-                floorPrice: `${(basePrice * (0.7 + Math.random() * 0.3)).toFixed(2)} XTZ`,
-                lastSale: `${(basePrice * (0.8 + Math.random() * 0.4)).toFixed(2)} XTZ`,
-                mintDate: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toLocaleDateString(),
-                editions: Math.floor(Math.random() * 100) + 1
-            };
+            try {
+                const basePrice = parseFloat(nft.purchasePriceXTZ) || 5;
+                return {
+                    topSale: `${(basePrice * (1.5 + Math.random())).toFixed(2)} XTZ`,
+                    floorPrice: `${(basePrice * (0.7 + Math.random() * 0.3)).toFixed(2)} XTZ`,
+                    lastSale: `${(basePrice * (0.8 + Math.random() * 0.4)).toFixed(2)} XTZ`,
+                    mintDate: new Date(Date.now() - Math.random() * 365 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+                    editions: Math.floor(Math.random() * 100) + 1
+                };
+            } catch (error) {
+                console.error('Error generating NFT stats:', error);
+                return {
+                    topSale: 'N/A',
+                    floorPrice: 'N/A',
+                    lastSale: 'N/A',
+                    mintDate: 'N/A',
+                    editions: 'N/A'
+                };
+            }
         }
         
         function populateOwnershipTable(nft) {
-            const tableBody = document.getElementById('modalOwnershipBody');
-            tableBody.innerHTML = '';
-            
-            const quantity = parseInt(nft.quantity);
-            const soldCount = nft.salePriceXTZ ? Math.floor(quantity * 0.3) : 0; // Simulate some sold
-            
-            for (let i = 1; i <= quantity + soldCount; i++) {
-                const row = tableBody.insertRow();
-                const isSold = i > quantity;
-                const status = isSold ? 'Sold' : 'Owned';
-                const statusClass = isSold ? 'status-sold' : 'status-owned';
+            try {
+                const tableBody = document.getElementById('modalOwnershipBody');
+                if (!tableBody) {
+                    console.error('Modal ownership table body not found');
+                    return;
+                }
+                tableBody.innerHTML = '';
                 
-                // Use actual dates from the NFT data
-                const purchaseDate = new Date(nft.purchaseDate);
-                const saleDate = isSold && nft.saleDate ? new Date(nft.saleDate) : null;
+                const quantity = parseInt(nft.quantity) || 1;
+                const soldCount = nft.salePriceXTZ ? Math.floor(quantity * 0.3) : 0; // Simulate some sold
                 
-                // Simulate individual prices (slight variations)
-                const purchaseVariation = 0.9 + Math.random() * 0.2;
-                const individualPurchasePrice = (parseFloat(nft.purchasePriceXTZ) * purchaseVariation).toFixed(2);
-                const individualSalePrice = isSold ? (parseFloat(nft.salePriceXTZ) * (0.9 + Math.random() * 0.2)).toFixed(2) : null;
-                
-                row.innerHTML = `
-                    <td>#${i}</td>
-                    <td class="${statusClass}">${status}</td>
-                    <td>${purchaseDate.toLocaleDateString()}</td>
-                    <td>${individualPurchasePrice} XTZ</td>
-                    <td>${saleDate ? saleDate.toLocaleDateString() : '--'}</td>
-                    <td>${individualSalePrice ? `${individualSalePrice} XTZ` : '--'}</td>
-                `;
+                for (let i = 1; i <= quantity + soldCount; i++) {
+                    const row = tableBody.insertRow();
+                    const isSold = i > quantity;
+                    const status = isSold ? 'Sold' : 'Owned';
+                    const statusClass = isSold ? 'status-sold' : 'status-owned';
+                    
+                    // Use actual dates from the NFT data
+                    const purchaseDate = new Date(nft.purchaseDate);
+                    const saleDate = isSold && nft.saleDate ? new Date(nft.saleDate) : null;
+                    
+                    // Simulate individual prices (slight variations)
+                    const purchaseVariation = 0.9 + Math.random() * 0.2;
+                    const individualPurchasePrice = (parseFloat(nft.purchasePriceXTZ) * purchaseVariation).toFixed(2);
+                    const individualSalePrice = isSold ? (parseFloat(nft.salePriceXTZ) * (0.9 + Math.random() * 0.2)).toFixed(2) : null;
+                    
+                    row.innerHTML = `
+                        <td>#${i}</td>
+                        <td class="${statusClass}">${status}</td>
+                        <td>${purchaseDate.toLocaleDateString()}</td>
+                        <td>${individualPurchasePrice} XTZ</td>
+                        <td>${saleDate ? saleDate.toLocaleDateString() : '--'}</td>
+                        <td>${individualSalePrice ? `${individualSalePrice} XTZ` : '--'}</td>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error populating ownership table:', error);
             }
         }
         
@@ -1086,6 +1652,30 @@
 
         document.addEventListener('DOMContentLoaded', init);
 
+        function toggleDarkTheme() {
+            document.body.classList.toggle('dark-theme');
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            const isDarkTheme = document.body.classList.contains('dark-theme');
+            themeToggleBtn.innerHTML = isDarkTheme ? '<span class="material-icons">light_mode</span>' : '<span class="material-icons">dark_mode</span>';
+            
+            // Save theme preference to localStorage
+            localStorage.setItem('darkTheme', isDarkTheme);
+        }
+        
+        function initializeTheme() {
+            // Check for saved theme preference or default to light theme
+            const savedTheme = localStorage.getItem('darkTheme');
+            const themeToggleBtn = document.getElementById('themeToggleBtn');
+            
+            if (savedTheme === 'true') {
+                document.body.classList.add('dark-theme');
+                themeToggleBtn.innerHTML = '<span class="material-icons">light_mode</span>';
+            } else {
+                themeToggleBtn.innerHTML = '<span class="material-icons">dark_mode</span>';
+            }
+        }
+        
+        initializeTheme();
     </script>
 </body>
 </html>
